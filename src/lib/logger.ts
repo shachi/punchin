@@ -1,4 +1,5 @@
-import { ensureDirSync } from "https://deno.land/std@0.208.0/fs/ensure_dir.ts";
+import { mkdirSync } from "node:fs";
+import { appendFile } from "node:fs/promises";
 
 export type LogLevel = "INFO" | "WARN" | "ERROR";
 
@@ -48,12 +49,12 @@ export interface LogContext {
   userId?: string | null;
 }
 
-const LOG_DIR = Deno.env.get("LOG_DIR") || "./logs";
+const LOG_DIR = process.env.LOG_DIR || "./logs";
 
 // ログディレクトリを確保
 function ensureLogDir(): void {
   try {
-    ensureDirSync(LOG_DIR);
+    mkdirSync(LOG_DIR, { recursive: true });
   } catch (error) {
     console.error("Failed to create log directory:", error);
   }
@@ -78,7 +79,7 @@ async function writeLog(entry: LogEntry): Promise<void> {
   const filePath = getLogFilePath();
 
   try {
-    await Deno.writeTextFile(filePath, logLine, { append: true });
+    await appendFile(filePath, logLine, "utf-8");
   } catch (error) {
     console.error("Failed to write log:", error);
     // フォールバック: 標準出力に出力
@@ -88,7 +89,7 @@ async function writeLog(entry: LogEntry): Promise<void> {
 
 // ログをコンソールにも出力（開発時用）
 function consoleLog(entry: LogEntry): void {
-  const env = Deno.env.get("DENO_ENV");
+  const env = process.env.DENO_ENV;
   const isDev = env !== "production" && env !== "test";
   if (isDev) {
     const color =

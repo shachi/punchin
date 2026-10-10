@@ -1,9 +1,9 @@
 // attendance-deno/src/lib/dayjs.ts
 import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import "dayjs/locale/ja";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
+import customParseFormat from "dayjs/plugin/customParseFormat.js";
+import "dayjs/locale/ja.js";
 
 // プラグインを使用
 dayjs.extend(utc);

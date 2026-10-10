@@ -6,6 +6,9 @@
 //   環境変数を設定してから app / client を動的 import する
 // - SLACK_WEBHOOK_URL は必ず外す（テストでSlackに飛ばさない）
 
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Hono } from "hono";
 import type { AppEnv } from "../src/types.ts";
 
@@ -28,19 +31,20 @@ let ctx: TestContext | null = null;
 export async function setupTestApp(): Promise<TestContext> {
   if (ctx) return ctx;
 
-  const tmpDir = await Deno.makeTempDir({ prefix: "punchin-test-" });
-  Deno.env.set("DATABASE_URL", `${tmpDir}/test.db`);
-  Deno.env.set("LOG_DIR", `${tmpDir}/logs`);
-  Deno.env.set("DENO_ENV", "test"); // アクセスログ・コンソールログを抑える
-  Deno.env.delete("SLACK_WEBHOOK_URL");
+  const tmpDir = await mkdtemp(join(tmpdir(), "punchin-test-"));
+  process.env.DATABASE_URL = `${tmpDir}/test.db`;
+  process.env.LOG_DIR = `${tmpDir}/logs`;
+  process.env.DENO_ENV = "test"; // アクセスログ・コンソールログを抑える
+  delete process.env.SLACK_WEBHOOK_URL;
 
   const { getDb, closeDb }: DbModule = await import("../src/db/client.ts");
   const { createToken }: JwtModule = await import("../src/lib/jwt.ts");
   const { app } = await import("../src/app.ts");
 
   const db = getDb();
-  const schema = await Deno.readTextFile(
+  const schema = await readFile(
     new URL("../src/db/schema.sql", import.meta.url),
+    "utf-8",
   );
   db.exec(schema);
 
@@ -144,6 +148,6 @@ export function insertRequest(t: TestContext, r: SeedRequest): void {
 export async function teardownTestApp(): Promise<void> {
   if (!ctx) return;
   ctx.closeDb();
-  await Deno.remove(ctx.tmpDir, { recursive: true }).catch(() => {});
+  await rm(ctx.tmpDir, { recursive: true, force: true }).catch(() => {});
   ctx = null;
 }

@@ -1,4 +1,5 @@
 // attendance-deno/src/db/init.ts
+import { readFile } from "node:fs/promises";
 import { getDb, closeDb } from "./client.ts";
 
 async function initDatabase() {
@@ -8,7 +9,7 @@ async function initDatabase() {
   
   // スキーマファイルを読み込んで実行
   const schemaPath = new URL("./schema.sql", import.meta.url);
-  const schema = await Deno.readTextFile(schemaPath);
+  const schema = await readFile(schemaPath, "utf-8");
   
   db.exec(schema);
   

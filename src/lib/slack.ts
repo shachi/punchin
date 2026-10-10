@@ -45,7 +45,7 @@ async function postToSlack(
   payload: Record<string, unknown>,
   logCtx: LogContext,
 ): Promise<void> {
-  const webhookUrl = Deno.env.get("SLACK_WEBHOOK_URL");
+  const webhookUrl = process.env.SLACK_WEBHOOK_URL;
   if (!webhookUrl) return; // 未設定なら何もしない
 
   try {
@@ -84,7 +84,7 @@ export function notifyEditRequest(
   logCtx: LogContext,
 ): Promise<void> {
   const fieldLabel = FIELD_LABELS[params.field] || params.field;
-  const appUrl = (Deno.env.get("APP_URL") || "").replace(/\/+$/, "");
+  const appUrl = (process.env.APP_URL || "").replace(/\/+$/, "");
 
   const lines = [
     ":clock3: *時刻修正申請がありました*",

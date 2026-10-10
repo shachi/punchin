@@ -1,7 +1,7 @@
 // attendance-deno/src/lib/jwt.ts
 import type { JWTPayload, SessionUser } from "../types.ts";
 
-const JWT_SECRET = Deno.env.get("JWT_SECRET") || "your-secret-key-change-in-production";
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 const JWT_EXPIRY = 60 * 60 * 24 * 7; // 7日間（秒）
 
 // テキストエンコーダー

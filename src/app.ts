@@ -1,6 +1,6 @@
 // attendance-deno/src/app.ts
 import { Hono } from "hono";
-import { serveStatic } from "hono/deno";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { logger as honoLogger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
@@ -16,7 +16,7 @@ export const app = new Hono<AppEnv>();
 
 // ミドルウェア
 // テスト時（DENO_ENV=test）はアクセスログを出さない
-if (Deno.env.get("DENO_ENV") !== "test") {
+if (process.env.DENO_ENV !== "test") {
   app.use("*", honoLogger());
 }
 app.use("*", secureHeaders());
@@ -60,7 +60,7 @@ app.onError(async (err, c) => {
         success: false,
         message: "サーバーエラーが発生しました",
         // 本番環境ではエラー詳細を隠す
-        ...(Deno.env.get("DENO_ENV") !== "production" && {
+        ...(process.env.DENO_ENV !== "production" && {
           error: err.message,
         }),
       },

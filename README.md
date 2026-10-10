@@ -1,10 +1,10 @@
 # PunchIn - 勤怠管理システム
 
-[![Deno](https://img.shields.io/badge/Deno-2.6.x-blue?logo=deno)](https://deno.land/)
+[![Node.js](https://img.shields.io/badge/Node.js-26.x-green?logo=node.js)](https://nodejs.org/)
 [![Hono](https://img.shields.io/badge/Hono-4.x-orange)](https://hono.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-シンプルで軽量な勤怠管理システムです。Deno + Hono + SQLiteで構築されており、セットアップが簡単で即座に利用開始できます。
+シンプルで軽量な勤怠管理システムです。Node.js + Hono + SQLiteで構築されており、セットアップが簡単で即座に利用開始できます。
 
 ## ✨ 機能
 
@@ -25,7 +25,7 @@
 
 | カテゴリ | 技術 |
 |---------|------|
-| ランタイム | [Deno](https://deno.land/) 2.6.x |
+| ランタイム | [Node.js](https://nodejs.org/) 26.x（TypeScriptは [tsx](https://tsx.is/) で実行） |
 | Webフレームワーク | [Hono](https://hono.dev/) 4.x |
 | データベース | SQLite |
 | 認証 | JWT (Cookie-based) |
@@ -38,7 +38,8 @@
 ```
 punchin/
 ├── main.ts                 # エントリーポイント
-├── deno.json               # Deno設定・タスク定義
+├── package.json            # 依存パッケージ・scripts定義
+├── tsconfig.json           # TypeScript設定（npm run check 用）
 ├── src/
 │   ├── app.ts              # Honoアプリケーション設定
 │   ├── types.ts            # 型定義
@@ -70,7 +71,7 @@ punchin/
 
 ### 前提条件
 
-- [Deno](https://deno.land/) 2.x がインストールされていること
+- [Node.js](https://nodejs.org/) 26.x がインストールされていること
 
 ### インストール
 
@@ -79,24 +80,40 @@ punchin/
 git clone https://github.com/yourusername/punchin.git
 cd punchin
 
+# 依存パッケージをインストール
+npm install
+
 # データベースを初期化
-deno task init-db
+npm run init-db
 
 # 初期データを投入（管理者ユーザー作成）
-deno task seed
+npm run seed
 ```
 
 ### 起動
 
 ```bash
 # 開発モード（ホットリロード有効）
-deno task dev
+npm run dev
 
 # 本番モード
-deno task start
+npm start
 ```
 
 サーバーが起動したら http://localhost:3000 にアクセスしてください。
+
+### 型チェック・テスト
+
+```bash
+# 型チェック
+npm run check
+
+# テスト（TZ=Asia/Tokyo で実行）
+npm test
+
+# 型チェック + テスト
+npm run ci
+```
 
 ### 環境変数
 
@@ -180,4 +197,4 @@ deno task start
 
 ---
 
-Made with ❤️ using Deno and Hono
+Made with ❤️ using Node.js and Hono

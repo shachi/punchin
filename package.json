@@ -1,0 +1,32 @@
+{
+  "name": "punchin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "tsx watch main.ts",
+    "start": "tsx main.ts",
+    "seed": "tsx src/db/seed.ts",
+    "init-db": "tsx src/db/init.ts",
+    "check": "tsc --noEmit",
+    "test": "TZ=Asia/Tokyo tsx --test \"tests/**/*_test.ts\"",
+    "ci": "npm run check && npm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.4",
+    "bcryptjs": "3.0.3",
+    "better-sqlite3": "13.0.3",
+    "dayjs": "1.11.19",
+    "exceljs": "4.4.0",
+    "hono": "4.11.4",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.5",
+    "typescript": "6.0.3"
+  }
+}

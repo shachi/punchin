@@ -1,14 +1,15 @@
 // tests/edit_requests_test.ts
 // 時刻修正申請まわりの結合テスト（実際のルートを app.request() で叩く）
 //
-// 実行: deno task test
-// ※ 申請時刻の変換はサーバーのTZに依存するため、deno task では TZ=Asia/Tokyo で実行する
+// 実行: npm test
+// ※ 申請時刻の変換はサーバーのTZに依存するため、npm test では TZ=Asia/Tokyo で実行する
 
+import { test } from "node:test";
 import {
   assert,
   assertEquals,
   assertStringIncludes,
-} from "@std/assert";
+} from "./_assert.ts";
 import dayjs from "../src/lib/dayjs.ts";
 import {
   insertRecord,
@@ -31,11 +32,11 @@ const RECORD = {
 
 const isJstProcess = new Date().getTimezoneOffset() === -540;
 
-Deno.test("時刻修正申請", async (t) => {
+test("時刻修正申請", async (t) => {
   const ctx = await setupTestApp();
 
   try {
-    await t.step("管理者: 申請一覧に申請者名と対象レコードの現在値が表示される", async () => {
+    await t.test("管理者: 申請一覧に申請者名と対象レコードの現在値が表示される", async () => {
       resetData(ctx);
       insertRecord(ctx, { ...RECORD, userId: ctx.userId });
       insertRequest(ctx, {
@@ -64,7 +65,7 @@ Deno.test("時刻修正申請", async (t) => {
       assertStringIncludes(html, "(承認後)");
     });
 
-    await t.step("管理者: 対象レコードが無い申請があっても画面が落ちない", async () => {
+    await t.test("管理者: 対象レコードが無い申請があっても画面が落ちない", async () => {
       resetData(ctx);
       // 外部キー制約を一時的に外して、レコードが消えた状態を再現
       ctx.db.exec("PRAGMA foreign_keys = OFF");
@@ -87,7 +88,7 @@ Deno.test("時刻修正申請", async (t) => {
       assertStringIncludes(html, "対象の勤怠レコードが見つかりません");
     });
 
-    await t.step("一般ユーザーは申請一覧を開けない（/dashboard へリダイレクト）", async () => {
+    await t.test("一般ユーザーは申請一覧を開けない（/dashboard へリダイレクト）", async () => {
       const res = await ctx.app.request("/admin/edit-requests", {
         headers: { Cookie: ctx.userCookie },
       });
@@ -95,7 +96,7 @@ Deno.test("時刻修正申請", async (t) => {
       assertEquals(res.headers.get("Location"), "/dashboard");
     });
 
-    await t.step("一般ユーザー: 修正申請が保存される", async () => {
+    await t.test("一般ユーザー: 修正申請が保存される", async () => {
       resetData(ctx);
       insertRecord(ctx, { ...RECORD, userId: ctx.userId });
 
@@ -110,7 +111,7 @@ Deno.test("時刻修正申請", async (t) => {
         headers: { Cookie: ctx.userCookie },
         body: form,
       });
-      const json = await res.json();
+      const json = await res.json() as { success: boolean };
 
       assertEquals(res.status, 200, JSON.stringify(json));
       assertEquals(json.success, true);
@@ -128,12 +129,12 @@ Deno.test("時刻修正申請", async (t) => {
         assertEquals(jst.format("YYYY-MM-DD HH:mm"), "2026-09-26 19:30");
       } else {
         console.warn(
-          "⚠ TZ が Asia/Tokyo ではないため、修正値の時刻チェックをスキップしました（deno task test で実行してください）",
+          "⚠ TZ が Asia/Tokyo ではないため、修正値の時刻チェックをスキップしました（npm test で実行してください）",
         );
       }
     });
 
-    await t.step("一般ユーザー: 他人のレコードには申請できない", async () => {
+    await t.test("一般ユーザー: 他人のレコードには申請できない", async () => {
       resetData(ctx);
       insertRecord(ctx, { ...RECORD, userId: ctx.adminId });
 
@@ -152,7 +153,7 @@ Deno.test("時刻修正申請", async (t) => {
       assertEquals(res.status, 403);
     });
 
-    await t.step("管理者: 承認するとレコードの時刻が更新される", async () => {
+    await t.test("管理者: 承認するとレコードの時刻が更新される", async () => {
       resetData(ctx);
       insertRecord(ctx, { ...RECORD, userId: ctx.userId });
       const newValue = "2026-09-26T10:30:00.000Z";
@@ -187,7 +188,7 @@ Deno.test("時刻修正申請", async (t) => {
       assertEquals(req.status, "approved");
     });
 
-    await t.step("管理者: 拒否するとレコードは変わらない", async () => {
+    await t.test("管理者: 拒否するとレコードは変わらない", async () => {
       resetData(ctx);
       insertRecord(ctx, { ...RECORD, userId: ctx.userId });
       insertRequest(ctx, {

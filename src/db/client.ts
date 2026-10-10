@@ -1,12 +1,12 @@
 // attendance-deno/src/db/client.ts
-import { Database } from "@db/sqlite";
+import Database from "better-sqlite3";
 
-const DB_PATH = Deno.env.get("DATABASE_URL") || "./dev.db";
+const DB_PATH = process.env.DATABASE_URL || "./dev.db";
 
 // シングルトンパターンでDB接続を管理
-let db: Database | null = null;
+let db: Database.Database | null = null;
 
-export function getDb(): Database {
+export function getDb(): Database.Database {
   if (!db) {
     db = new Database(DB_PATH);
     db.exec("PRAGMA foreign_keys = ON");
