@@ -15,8 +15,8 @@ import type { AppEnv } from "./types.ts";
 export const app = new Hono<AppEnv>();
 
 // ミドルウェア
-// テスト時（DENO_ENV=test）はアクセスログを出さない
-if (process.env.DENO_ENV !== "test") {
+// テスト時（NODE_ENV=test）はアクセスログを出さない
+if (process.env.NODE_ENV !== "test") {
   app.use("*", honoLogger());
 }
 app.use("*", secureHeaders());
@@ -60,7 +60,7 @@ app.onError(async (err, c) => {
         success: false,
         message: "サーバーエラーが発生しました",
         // 本番環境ではエラー詳細を隠す
-        ...(process.env.DENO_ENV !== "production" && {
+        ...(process.env.NODE_ENV !== "production" && {
           error: err.message,
         }),
       },

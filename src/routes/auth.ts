@@ -70,7 +70,7 @@ authRoutes.post("/login", async (c) => {
     // Cookie設定
     setCookie(c, "auth_token", token, {
       httpOnly: true,
-      secure: process.env.DENO_ENV === "production",
+      secure: process.env.NODE_ENV === "production",
       sameSite: "Lax",
       maxAge: 60 * 60 * 24 * 7, // 7日
       path: "/",

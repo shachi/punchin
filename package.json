@@ -21,12 +21,20 @@
     "better-sqlite3": "13.0.3",
     "dayjs": "1.11.19",
     "exceljs": "4.4.0",
-    "hono": "4.11.4",
+    "hono": "4.13.13",
     "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "26.6.5",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "esbuild": false,
+    "fsevents": false
   }
 }

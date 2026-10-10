@@ -89,7 +89,7 @@ async function writeLog(entry: LogEntry): Promise<void> {
 
 // ログをコンソールにも出力（開発時用）
 function consoleLog(entry: LogEntry): void {
-  const env = process.env.DENO_ENV;
+  const env = process.env.NODE_ENV;
   const isDev = env !== "production" && env !== "test";
   if (isDev) {
     const color =

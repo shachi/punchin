@@ -34,7 +34,7 @@ export async function setupTestApp(): Promise<TestContext> {
   const tmpDir = await mkdtemp(join(tmpdir(), "punchin-test-"));
   process.env.DATABASE_URL = `${tmpDir}/test.db`;
   process.env.LOG_DIR = `${tmpDir}/logs`;
-  process.env.DENO_ENV = "test"; // アクセスログ・コンソールログを抑える
+  process.env.NODE_ENV = "test"; // アクセスログ・コンソールログを抑える
   delete process.env.SLACK_WEBHOOK_URL;
 
   const { getDb, closeDb }: DbModule = await import("../src/db/client.ts");
