@@ -14,6 +14,11 @@ import { RegisterPage } from "../views/pages/RegisterPage.tsx";
 import { DashboardPage } from "../views/pages/DashboardPage.tsx";
 import { AdminPage } from "../views/pages/AdminPage.tsx";
 import { EditRequestsPage } from "../views/pages/EditRequestsPage.tsx";
+import { MyPage } from "../views/pages/MyPage.tsx";
+import {
+  AdminUsersPage,
+  type AdminUserListItem,
+} from "../views/pages/AdminUsersPage.tsx";
 
 export const pageRoutes = new Hono<AppEnv>();
 
@@ -139,6 +144,38 @@ pageRoutes.get("/admin/edit-requests", requireAdmin, (c) => {
   return c.html(
     <Layout title="時刻修正申請" user={user}>
       <EditRequestsPage requests={requests} />
+    </Layout>
+  );
+});
+
+// マイページ（認証必須）
+pageRoutes.get("/mypage", requireAuth, (c) => {
+  const user = c.get("user")!;
+  const url = new URL(c.req.url);
+  const updated = url.searchParams.get("updated") === "true";
+  const error = url.searchParams.get("error") || undefined;
+
+  return c.html(
+    <Layout title="マイページ" user={user}>
+      <MyPage user={user} updated={updated} error={error} />
+    </Layout>
+  );
+});
+
+// ユーザー管理ページ（管理者権限必須）
+pageRoutes.get("/admin/users", requireAdmin, (c) => {
+  const user = c.get("user")!;
+  const url = new URL(c.req.url);
+  const updatedId = url.searchParams.get("updated") || undefined;
+  const error = url.searchParams.get("error") || undefined;
+
+  const users = getDb()
+    .prepare("SELECT id, name, email, isAdmin FROM User ORDER BY isAdmin DESC, name ASC")
+    .all() as AdminUserListItem[];
+
+  return c.html(
+    <Layout title="ユーザー管理" user={user}>
+      <AdminUsersPage users={users} updatedId={updatedId} error={error} />
     </Layout>
   );
 });

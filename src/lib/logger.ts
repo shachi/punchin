@@ -10,6 +10,7 @@ export type LogAction =
   | "LOGOUT"
   | "REGISTER"
   | "REGISTER_FAILED"
+  | "PROFILE_UPDATE"
   // 勤怠操作系
   | "CHECK_IN"
   | "CHECK_OUT"
@@ -27,6 +28,7 @@ export type LogAction =
   | "ADMIN_EXPORT_CSV"
   | "ADMIN_EXPORT_XLSX"
   | "ADMIN_VIEW_ATTENDANCE"
+  | "ADMIN_USER_UPDATE"
   // システム系
   | "SERVER_START"
   | "SERVER_ERROR"

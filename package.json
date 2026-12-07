@@ -16,17 +16,17 @@
     "ci": "npm run check && npm test"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.4",
+    "@hono/node-server": "2.1.11",
     "bcryptjs": "3.0.3",
-    "better-sqlite3": "13.0.3",
-    "dayjs": "1.11.19",
+    "better-sqlite3": "13.2.0",
+    "dayjs": "1.11.23",
     "exceljs": "4.4.0",
-    "hono": "4.13.13",
+    "hono": "4.13.23",
     "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
-    "@types/node": "26.6.5",
+    "@types/node": "26.6.11",
     "typescript": "6.0.3"
   },
   "overrides": {

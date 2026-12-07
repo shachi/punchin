@@ -71,6 +71,14 @@ const Header: FC<{ user?: SessionUser | null }> = ({ user }) => {
                       ダッシュボード
                     </a>
                   </li>
+                  <li>
+                    <a
+                      href="/mypage"
+                      class="hover:text-indigo-200 transition duration-150"
+                    >
+                      マイページ
+                    </a>
+                  </li>
                   {user.isAdmin ? (
                     <li>
                       <a

@@ -12,6 +12,11 @@ import type {
   User,
 } from "../types.ts";
 import { AdminRecordsTable } from "../views/pages/AdminPage.tsx";
+import {
+  AdminUserRow,
+  type AdminUserListItem,
+} from "../views/pages/AdminUsersPage.tsx";
+import { validateUserName } from "../lib/userName.ts";
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -666,4 +671,82 @@ adminRoutes.post("/process-edit-request", async (c) => {
       500,
     );
   }
+});
+
+// ユーザー名修正（管理者）
+// htmxからは行(<tr>)を返し、通常のフォーム送信時は /admin/users にリダイレクトする
+adminRoutes.post("/users/:id/name", async (c) => {
+  const admin = c.get("user")!;
+  const logCtx = createLogContext(admin);
+  const targetId = c.req.param("id");
+  const isHtmxRequest = c.req.header("HX-Request") === "true";
+  const db = getDb();
+
+  const target = db
+    .prepare("SELECT id, name, email, isAdmin FROM User WHERE id = ?")
+    .get(targetId) as AdminUserListItem | undefined;
+
+  if (!target) {
+    await logger.warn("ADMIN_USER_UPDATE", "対象ユーザーが見つかりません", logCtx, {
+      targetUserId: targetId,
+    });
+    if (isHtmxRequest) {
+      return c.html(
+        <tr>
+          <td colspan={3} class="py-3 px-4 text-sm text-red-600">
+            ユーザーが見つかりません（削除された可能性があります）
+          </td>
+        </tr>,
+        404,
+      );
+    }
+    return c.redirect(
+      "/admin/users?error=" + encodeURIComponent("ユーザーが見つかりません"),
+    );
+  }
+
+  const body = await c.req.parseBody();
+  const result = validateUserName(body.name);
+
+  if (!result.ok) {
+    await logger.warn("ADMIN_USER_UPDATE", result.message, logCtx, {
+      targetUserId: targetId,
+    });
+    if (isHtmxRequest) {
+      // htmxは4xxをswapしないので200で返してエラー表示する
+      return c.html(
+        <AdminUserRow
+          user={target}
+          message={result.message}
+          isError={true}
+          inputValue={typeof body.name === "string" ? body.name : ""}
+        />,
+      );
+    }
+    return c.redirect("/admin/users?error=" + encodeURIComponent(result.message));
+  }
+
+  const oldName = target.name;
+  const newName = result.name;
+
+  if (oldName !== newName) {
+    db.prepare("UPDATE User SET name = ? WHERE id = ?").run(newName, targetId);
+
+    await logger.info("ADMIN_USER_UPDATE", "ユーザー名を更新", logCtx, {
+      targetUserId: targetId,
+      targetEmail: target.email,
+      oldName,
+      newName,
+    });
+  }
+
+  if (isHtmxRequest) {
+    return c.html(
+      <AdminUserRow
+        user={{ ...target, name: newName }}
+        message={oldName !== newName ? "更新しました" : "変更はありません"}
+      />,
+    );
+  }
+  return c.redirect(`/admin/users?updated=${encodeURIComponent(targetId)}`);
 });

@@ -2,6 +2,7 @@
 import type { Context, Next } from "hono";
 import { getCookie } from "hono/cookie";
 import { verifyToken, getSessionUser } from "../lib/jwt.ts";
+import { getDb } from "../db/client.ts";
 import type { SessionUser } from "../types.ts";
 
 // コンテキストに追加する型
@@ -18,7 +19,16 @@ export async function authMiddleware(c: Context, next: Next) {
   if (token) {
     const payload = await verifyToken(token);
     if (payload) {
-      c.set("user", getSessionUser(payload));
+      const sessionUser = getSessionUser(payload);
+      // 名前はJWT発行後に変更されている可能性があるため、DBの最新値で上書きする
+      // （管理者が他ユーザーの名前を修正した場合も、再ログインなしで反映される）
+      const row = getDb()
+        .prepare("SELECT name FROM User WHERE id = ?")
+        .get(sessionUser.id) as { name: string } | undefined;
+      if (row) {
+        sessionUser.name = row.name;
+      }
+      c.set("user", sessionUser);
     } else {
       c.set("user", null);
     }

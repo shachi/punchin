@@ -5,6 +5,8 @@ import { getDb, generateId } from "../db/client.ts";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
 import { createToken } from "../lib/jwt.ts";
 import { logger, createLogContext } from "../lib/logger.ts";
+import { validateUserName } from "../lib/userName.ts";
+import { requireAuth } from "../middleware/auth.ts";
 import type { AppEnv, User } from "../types.ts";
 
 export const authRoutes = new Hono<AppEnv>();
@@ -238,4 +240,58 @@ authRoutes.post("/register", async (c) => {
       "/register?error=" + encodeURIComponent("登録中にエラーが発生しました"),
     );
   }
+});
+
+// プロフィール（名前）更新 — マイページから本人が実行
+authRoutes.post("/profile", requireAuth, async (c) => {
+  const user = c.get("user")!;
+  const body = await c.req.parseBody();
+  const result = validateUserName(body.name);
+
+  if (!result.ok) {
+    await logger.warn("PROFILE_UPDATE", result.message, createLogContext(user));
+    return c.redirect("/mypage?error=" + encodeURIComponent(result.message));
+  }
+
+  const db = getDb();
+  const current = db
+    .prepare("SELECT * FROM User WHERE id = ?")
+    .get(user.id) as User | undefined;
+
+  if (!current) {
+    return c.redirect(
+      "/mypage?error=" + encodeURIComponent("ユーザーが見つかりません"),
+    );
+  }
+
+  const oldName = current.name;
+  const newName = result.name;
+
+  if (oldName !== newName) {
+    db.prepare("UPDATE User SET name = ? WHERE id = ?").run(newName, user.id);
+
+    await logger.info(
+      "PROFILE_UPDATE",
+      "名前を更新",
+      createLogContext({ id: user.id, name: newName }),
+      { oldName, newName },
+    );
+  }
+
+  // JWTも新しい名前で発行し直す（middlewareでもDBから引き直しているが、トークン自体も揃えておく）
+  const token = await createToken({
+    id: current.id,
+    email: current.email,
+    name: newName,
+    isAdmin: Boolean(current.isAdmin),
+  });
+  setCookie(c, "auth_token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "Lax",
+    maxAge: 60 * 60 * 24 * 7, // 7日
+    path: "/",
+  });
+
+  return c.redirect("/mypage?updated=true");
 });
