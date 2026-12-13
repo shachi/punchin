@@ -20,13 +20,13 @@
     "bcryptjs": "3.0.3",
     "better-sqlite3": "13.2.0",
     "dayjs": "1.11.23",
-    "exceljs": "4.4.0",
-    "hono": "4.13.23",
-    "tsx": "4.23.15"
+    "exceljs": "^1.7.0",
+    "hono": "4.13.26",
+    "tsx": "4.23.16"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "typescript": "6.0.3"
   },
   "overrides": {
